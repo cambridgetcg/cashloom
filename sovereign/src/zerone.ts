@@ -25,7 +25,7 @@ export type ZeroneNetwork = {
 };
 
 // Live public networks. Endpoints verified live 2026-07-10.
-export const ZERONE_NETWORKS: Record<"mainnet" | "testnet", ZeroneNetwork> = {
+export const ZERONE_NETWORKS: Record<"mainnet", ZeroneNetwork> = {
   mainnet: {
     id: "zerone-1",
     label: "zerone-1 (mainnet)",
@@ -35,16 +35,11 @@ export const ZERONE_NETWORKS: Record<"mainnet" | "testnet", ZeroneNetwork> = {
     p2pSeed: "ed8c8d49dc23f3478b2f3eddb49b8f8087828b6e@169.155.55.44:26656",
     what: "The live chain. One household, the people who started zerone, runs its only validator, holds the vote on every change, and can stop it, roll it back or restart it (zerone.ai). TRUST.md says the operator will seal the genesis record only once the network has earned independence, measured in part by independent operators running validators they alone control; zerone.ai says that has not happened yet and no date is promised. Genesis 13,555 ZRN, every address published, no faucet.",
   },
-  testnet: {
-    id: "zerone-testnet-1",
-    label: "zerone-testnet-1 (legacy testnet)",
-    kind: "testnet",
-    rpc: "http://37.16.28.121:26657",
-    rest: "http://37.16.28.121:1317",
-    p2pSeed: "9a9c6b9d36c55d21c32b1ee8749adf8dd7c6b0d4@37.16.28.121:26656",
-    what: "A legacy, resettable, play-value network: observe it read-only. zerone-core's testnet JOIN.md (main, 2026-10-26) says it \"is not a validator or full-node join guide\", that replaying or validating it is paused, and not to \"buy or request credentials based on an old copy of this guide\".",
-  },
 };
+
+// The former legacy testnet. Its RPC and REST no longer answer, so nothing here reads it.
+export const ZERONE_TESTNET_RETIRED =
+  "zerone-testnet-1 was retired on 2026-12-09 (stopped at height 4959618). Archived evidence: https://github.com/cambridgetcg/zerone-core/releases/download/zerone-testnet-1-retired-2026-12-09/zerone-testnet-1-evidence-2026-12-09.tar.gz (sha256 1a5dfbce1c7645973d6a82ba8a183cf1bc551768faab45850e480ba902732a7a).";
 
 export const ZRN = {
   symbol: "ZRN",
@@ -79,7 +74,6 @@ export const ZERONE_LINKS = {
   code: "https://github.com/cambridgetcg/zerone-core",
   observeMainnet: "https://github.com/cambridgetcg/zerone-core/blob/main/deploy/mainnet/JOIN.md",
   trust: "https://github.com/cambridgetcg/zerone-core/blob/main/deploy/mainnet/TRUST.md",
-  testnetNodeStatus: "https://github.com/cambridgetcg/zerone-core/blob/main/deploy/testnet/RUN-A-NODE.md",
   liquidityTransparency: "https://github.com/cambridgetcg/zerone-core/blob/main/docs/tokenomics/LIQUIDITY-TRANSPARENCY.md",
 } as const;
 
@@ -149,11 +143,8 @@ export async function getNetworkStatus(net: ZeroneNetwork) {
 }
 
 export async function getAllStatus() {
-  const [mainnet, testnet] = await Promise.all([
-    getNetworkStatus(ZERONE_NETWORKS.mainnet),
-    getNetworkStatus(ZERONE_NETWORKS.testnet),
-  ]);
-  return { mainnet, testnet };
+  const mainnet = await getNetworkStatus(ZERONE_NETWORKS.mainnet);
+  return { mainnet };
 }
 
 // Throws when the node does not answer or answers without a uzrn amount. An
@@ -200,13 +191,13 @@ export function getParticipationGuide() {
       "No IBC exit works today (checked 2026-10-26). zerone-1's only IBC transfer channel (channel-0 to Osmosis channel-11806) depends on light client 07-tendermint-0, whose status reads Expired, so no IBC transfer can be relayed until that client is recovered. The counterparty is the Osmosis testnet osmo-test-5: zerone's liquidity doc says its ZRN/OSMO pool is operator-owned play value, not a market. Moving ZRN within zerone-1 needs an existing account.",
     onboarding: {
       zerone_1_accounts: "zerone offers none (zerone.ai/#onboarding, checked 2026-10-26); mainnet JOIN.md says of the earlier agenttool mainnet passport: \"Do not purchase, promise, automate, or broadcast that lane from this source head.\"",
-      zerone_testnet_1_accounts: "no join guide: testnet JOIN.md (zerone-core main, checked 2026-10-26) says \"This is not a validator or full-node join guide\" and \"Do not … buy or request credentials based on an old copy of this guide\"",
       witness_adapter: ZERONE_ONBOARDING.witnessAdapter,
       witness_reward_zrn: ZERONE_ONBOARDING.witnessRewardZrn,
       challenge_window_blocks: windowBlocks,
       challenge_window_basis: `witness_reward_challenge_window_blocks read live on 2026-10-26 via RPC abci_query /zerone.substrate_bridge.v1.Query/Params at height 1396563 (the REST params route returns 404); ~${windowMinutes} min at ${ZERONE_ONBOARDING.measuredBlockSeconds} s per block`,
     },
-    networks: { mainnet: ZERONE_NETWORKS.mainnet, testnet: ZERONE_NETWORKS.testnet },
+    networks: { mainnet: ZERONE_NETWORKS.mainnet },
+    testnet_retired: ZERONE_TESTNET_RETIRED,
     zerone_public: ZERONE_PUBLIC,
     links: ZERONE_LINKS,
     links_access: ZERONE_LINKS_ACCESS,
