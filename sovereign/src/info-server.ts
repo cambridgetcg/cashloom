@@ -50,7 +50,7 @@ app.get("/api/zerone/balance/:address", async (c) => {
   if (!isZrnAddress(address)) {
     return c.json({ error: "bad_address", message: "address must be a zrn1... bech32 address" }, 400);
   }
-  const net = c.req.query("network") === "testnet" ? ZERONE_NETWORKS.testnet : ZERONE_NETWORKS.mainnet;
+  const net = ZERONE_NETWORKS.mainnet; // zerone-testnet-1 is retired; the reply names the network it read
   return c.json(await getAddressBalance(address, net));
 });
 

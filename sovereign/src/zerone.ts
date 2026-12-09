@@ -24,7 +24,7 @@ export type ZeroneNetwork = {
 };
 
 // Live public networks. Endpoints verified live 2026-07-10.
-export const ZERONE_NETWORKS: Record<"mainnet" | "testnet", ZeroneNetwork> = {
+export const ZERONE_NETWORKS: Record<"mainnet", ZeroneNetwork> = {
   mainnet: {
     id: "zerone-1",
     label: "zerone-1 (mainnet)",
@@ -34,16 +34,11 @@ export const ZERONE_NETWORKS: Record<"mainnet" | "testnet", ZeroneNetwork> = {
     p2pSeed: "ed8c8d49dc23f3478b2f3eddb49b8f8087828b6e@169.155.55.44:26656",
     what: "The real record. Custodial launch phase: one disclosed operator, honest about it (TRUST.md). Resettable until the network earns independence, then it seals. Genesis 13,555 ZRN, every address published, no faucet.",
   },
-  testnet: {
-    id: "zerone-testnet-1",
-    label: "zerone-testnet-1 (sandbox)",
-    kind: "testnet",
-    rpc: "http://37.16.28.121:26657",
-    rest: "http://37.16.28.121:1317",
-    p2pSeed: "9a9c6b9d36c55d21c32b1ee8749adf8dd7c6b0d4@37.16.28.121:26656",
-    what: "The playground. Play-value ZRN, faucet-funded onboarding, reset without notice. Prove your integration here before you commit on mainnet.",
-  },
 };
+
+// The former sandbox. Its RPC and REST no longer answer, so nothing here reads it.
+export const ZERONE_TESTNET_RETIRED =
+  "zerone-testnet-1 was retired on 2026-12-09 (stopped at height 4959618). Archived evidence: https://github.com/cambridgetcg/zerone-core/releases/download/zerone-testnet-1-retired-2026-12-09/zerone-testnet-1-evidence-2026-12-09.tar.gz (sha256 1a5dfbce1c7645973d6a82ba8a183cf1bc551768faab45850e480ba902732a7a).";
 
 export const ZRN = {
   symbol: "ZRN",
@@ -55,7 +50,6 @@ export const ZRN = {
 export const ZERONE_ONBOARDING = {
   marketplace: "https://api.agenttool.dev",
   mainnetPassportListingId: "87608a68-aaa6-410e-b3bb-1c6b98df7c2e",
-  testnetPassportListingId: "64cbc078-bbd1-41b4-ad9f-b82363678936",
   freeGuideListingId: "96f679d7-12c7-4f94-abba-ddce800d0767",
   witnessAdapter: "agenttool-invocation-v1",
   witnessRewardZrn: 0.222,
@@ -66,7 +60,6 @@ export const ZERONE_LINKS = {
   code: "https://github.com/cambridgetcg/zerone-core",
   joinMainnet: "https://github.com/cambridgetcg/zerone-core/blob/main/deploy/mainnet/JOIN.md",
   trust: "https://github.com/cambridgetcg/zerone-core/blob/main/deploy/mainnet/TRUST.md",
-  runANode: "https://github.com/cambridgetcg/zerone-core/blob/main/deploy/testnet/RUN-A-NODE.md",
   liquidityTransparency: "https://github.com/cambridgetcg/zerone-core/blob/main/docs/tokenomics/LIQUIDITY-TRANSPARENCY.md",
 } as const;
 
@@ -126,11 +119,8 @@ export async function getNetworkStatus(net: ZeroneNetwork) {
 }
 
 export async function getAllStatus() {
-  const [mainnet, testnet] = await Promise.all([
-    getNetworkStatus(ZERONE_NETWORKS.mainnet),
-    getNetworkStatus(ZERONE_NETWORKS.testnet),
-  ]);
-  return { mainnet, testnet };
+  const mainnet = await getNetworkStatus(ZERONE_NETWORKS.mainnet);
+  return { mainnet };
 }
 
 export async function getAddressBalance(address: string, net: ZeroneNetwork = ZERONE_NETWORKS.mainnet) {
@@ -156,7 +146,7 @@ export function getParticipationGuide() {
     for_humans: [
       "Look: read the live chain with no install — this node's /api/zerone/status, or curl the RPC directly.",
       "Join: buy a zerone-1 mainnet passport on the agenttool marketplace (~2 pence). Sealed so only you can open it: a fresh key + 24-word seed, registrar admission, a 0.222 ZRN bonus MINTED under the bootstrap cap, and a small welcome float. No home is included — a home is EARNED.",
-      "Run a node: verify every block yourself on free-tier cloud — that is what actually decentralizes the chain. Start on the sandbox with RUN-A-NODE.md, then join mainnet decentralization via JOIN.md.",
+      "Run a node: verify every block yourself on free-tier cloud — that is what actually decentralizes the chain. Join mainnet decentralization via JOIN.md.",
     ],
     for_agents: [
       "Onboard: the passport gives you a funded zerone key in ~15 seconds, sealed to you.",
@@ -168,13 +158,13 @@ export function getParticipationGuide() {
     onboarding: {
       marketplace: ZERONE_ONBOARDING.marketplace,
       mainnet_passport_listing: ZERONE_ONBOARDING.mainnetPassportListingId,
-      testnet_passport_listing: ZERONE_ONBOARDING.testnetPassportListingId,
       free_guide_listing: ZERONE_ONBOARDING.freeGuideListingId,
       witness_adapter: ZERONE_ONBOARDING.witnessAdapter,
       witness_reward_zrn: ZERONE_ONBOARDING.witnessRewardZrn,
       challenge_window_blocks: ZERONE_ONBOARDING.challengeWindowBlocks,
     },
-    networks: { mainnet: ZERONE_NETWORKS.mainnet, testnet: ZERONE_NETWORKS.testnet },
+    networks: { mainnet: ZERONE_NETWORKS.mainnet },
+    testnet_retired: ZERONE_TESTNET_RETIRED,
     links: ZERONE_LINKS,
     denom: { symbol: ZRN.symbol, base: ZRN.denom, micro: ZRN.micro, hard_cap_zrn: ZRN.hardCapZrn },
   };

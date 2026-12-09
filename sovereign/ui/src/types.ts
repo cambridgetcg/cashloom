@@ -210,7 +210,6 @@ export interface ZeroneNetworkStatus {
 }
 export interface ZeroneStatus {
   mainnet: ZeroneNetworkStatus;
-  testnet: ZeroneNetworkStatus;
 }
 export interface ZeroneNetworkInfo {
   id: string;
@@ -229,13 +228,13 @@ export interface ZeroneGuide {
   onboarding: {
     marketplace: string;
     mainnet_passport_listing: string;
-    testnet_passport_listing: string;
     free_guide_listing: string;
     witness_adapter: string;
     witness_reward_zrn: number;
     challenge_window_blocks: number;
   };
-  networks: { mainnet: ZeroneNetworkInfo; testnet: ZeroneNetworkInfo };
+  networks: { mainnet: ZeroneNetworkInfo };
+  testnet_retired: string;
   links: Record<string, string>;
   denom: { symbol: string; base: string; micro: number; hard_cap_zrn: number };
 }

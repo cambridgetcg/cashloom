@@ -21,7 +21,6 @@ function fakeFetcher(record?: string[]): ZeroneFetcher {
 }
 
 const MAINNET_REST = "http://169.155.55.44:1317";
-const TESTNET_REST = "http://37.16.28.121:1317";
 
 describe("zerone-truth readers", () => {
   it("reads verified facts by default, cited and attested", async () => {
@@ -44,11 +43,12 @@ describe("zerone-truth readers", () => {
     expect(r.proof_state).toBe("asserted");
   });
 
-  it("routes to the testnet REST base when asked", async () => {
+  it("reads zerone-1 even when asked for the retired testnet, and says so", async () => {
     const calls: string[] = [];
     const r = await getFacts({ network: "testnet" }, fakeFetcher(calls));
-    expect(calls[0]).toContain(TESTNET_REST);
-    expect(r.chain).toBe("cosmos:zerone-testnet-1");
+    expect(calls[0]).toContain(MAINNET_REST);
+    expect(r.chain).toBe("cosmos:zerone-1");
+    expect(r.network).toBe("mainnet");
   });
 
   it("clamps limit into 1..100", async () => {
@@ -103,6 +103,8 @@ describe("zerone-truth doors", () => {
     const body = await res.json();
     expect(body.honest_gaps.join(" ")).toContain("gospel");
     expect(body.honest_gaps.join(" ")).toContain("creed");
+    expect(body.honest_gaps.join(" ")).toContain("zerone-testnet-1 was retired on 2026-12-09");
+    expect(body.chain).toBe("cosmos:zerone-1 (mainnet)");
     expect(body.doors.doctrine).toBeDefined();
   });
 

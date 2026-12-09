@@ -92,7 +92,6 @@ export function Zerone() {
       {status ? (
         <div className="grid2">
           <NetCard net={status.mainnet} />
-          <NetCard net={status.testnet} />
         </div>
       ) : (
         <LoadingThreads label="Fetching chain status…" />
@@ -134,7 +133,7 @@ export function Zerone() {
 
       <h3>Endpoints</h3>
       <div className="grid2">
-        {[guide.networks.mainnet, guide.networks.testnet].map((n) => (
+        {[guide.networks.mainnet].map((n) => (
           <div key={n.id} className="card">
             <strong>{n.label}</strong>
             <p className="muted">{n.what}</p>
@@ -147,6 +146,7 @@ export function Zerone() {
           </div>
         ))}
       </div>
+      <p className="muted" style={{ overflowWrap: "anywhere" }}>{guide.testnet_retired}</p>
 
       <h3>Read the source</h3>
       <ul className="links">
