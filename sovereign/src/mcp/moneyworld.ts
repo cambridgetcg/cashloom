@@ -212,7 +212,7 @@ export const TOOLS = [
       category: z.string().optional().describe("fact category; 'doctrine' returns the canonical creed"),
       status: z.string().optional().describe("verified (default) | contested | challenged | disproven | pending | all"),
       limit: z.number().optional().describe("max facts, 1–100 (default 20)"),
-      network: z.string().optional().describe("mainnet (default) | testnet"),
+      network: z.string().optional().describe("mainnet (default; zerone-testnet-1 is retired)"),
     },
     handler: async ({ domain, category, status, limit, network }: { domain?: string; category?: string; status?: string; limit?: number; network?: string }) => {
       const p = new URLSearchParams();
@@ -232,7 +232,7 @@ export const TOOLS = [
     schema: {
       domain: z.string().optional().describe("doctrine domain, e.g. 'doctrine_truth_seeking'; omit for the whole creed"),
       limit: z.number().optional().describe("max facts, 1–100 (default 50)"),
-      network: z.string().optional().describe("mainnet (default) | testnet"),
+      network: z.string().optional().describe("mainnet (default; zerone-testnet-1 is retired)"),
     },
     handler: async ({ domain, limit, network }: { domain?: string; limit?: number; network?: string }) => {
       const p = new URLSearchParams();
@@ -249,7 +249,7 @@ export const TOOLS = [
       "Read ONE zerone Fact by id, WITH its `trust_profile`: the chain's recorded grounded score (BPS), corroboration count and axiom distance. These are the chain's own numbers, not proof the fact is true; graded proof_state 'asserted', with `proof_basis` saying whether a reviewed claim is on record. `network` defaults to mainnet.",
     schema: {
       id: z.string().describe("the fact id (from zerone_get_facts)"),
-      network: z.string().optional().describe("mainnet (default) | testnet"),
+      network: z.string().optional().describe("mainnet (default; zerone-testnet-1 is retired)"),
     },
     handler: async ({ id, network }: { id: string; network?: string }) =>
       out(await api(`/v1/zerone/fact/${encodeURIComponent(id)}${network ? "?network=" + encodeURIComponent(network) : ""}`)),
@@ -258,7 +258,7 @@ export const TOOLS = [
     name: "zerone_get_commitments",
     description:
       "Read the zerone chain's explicit NORMATIVE COMMITMENTS — its is-ought values (each with `statement`, `rationale`, `category`, `tags`, `active`, `ratifiedAtBlock`), e.g. NC-FALSIFICATION-IS-PROGRESS, NC-DUAL-KEY-RESEARCH. Stated by the chain's authors (ratifiedAtBlock '0' = seeded at genesis), graded proof_state 'asserted' — the chain says out loud what it stands for.",
-    schema: { network: z.string().optional().describe("mainnet (default) | testnet") },
+    schema: { network: z.string().optional().describe("mainnet (default; zerone-testnet-1 is retired)") },
     handler: async ({ network }: { network?: string }) =>
       out(await api(`/v1/zerone/commitments${network ? "?network=" + encodeURIComponent(network) : ""}`)),
   },
@@ -268,7 +268,7 @@ export const TOOLS = [
       "Read an agent's CALIBRATION on zerone — the chain's record of that address's submissions, acceptances, rejections and disprovals, with `calibration_score_bps` (the chain's own computation). `address` is the agent's zrn1… address.",
     schema: {
       address: z.string().describe("the agent's zrn1… address"),
-      network: z.string().optional().describe("mainnet (default) | testnet"),
+      network: z.string().optional().describe("mainnet (default; zerone-testnet-1 is retired)"),
     },
     handler: async ({ address, network }: { address: string; network?: string }) =>
       out(await api(`/v1/zerone/agent/${encodeURIComponent(address)}/calibration${network ? "?network=" + encodeURIComponent(network) : ""}`)),

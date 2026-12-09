@@ -510,7 +510,6 @@ export interface ZeroneNetworkStatus {
 }
 export interface ZeroneStatus {
   mainnet: ZeroneNetworkStatus;
-  testnet: ZeroneNetworkStatus;
 }
 export interface ZeroneNetworkInfo {
   id: string;
@@ -528,13 +527,13 @@ export interface ZeroneGuide {
   exit: string;
   onboarding: {
     zerone_1_accounts: string;
-    zerone_testnet_1_accounts: string;
     witness_adapter: string;
     witness_reward_zrn: number;
     challenge_window_blocks: number;
     challenge_window_basis: string;
   };
-  networks: { mainnet: ZeroneNetworkInfo; testnet: ZeroneNetworkInfo };
+  networks: { mainnet: ZeroneNetworkInfo };
+  testnet_retired?: string;
   zerone_public?: { honestState: string; whatYouCanDoToday: string; runANode: string; llms: string };
   links: Record<string, string>;
   links_access?: string;

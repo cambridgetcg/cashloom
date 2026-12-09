@@ -58,18 +58,16 @@ differ, zerone's pages are the authority.
 - **Earlier passport accounts began as shared custody.** zerone.ai: "Accounts
   made through the earlier Passport sign-up began as shared custody: the people
   who ran that sign-up kept a copy of their keys." This guide names no
-  agenttool listing: mainnet JOIN.md says not to purchase the passport lane,
-  and testnet JOIN.md says not to buy credentials based on an old copy of its
-  guide.
+  agenttool listing: mainnet JOIN.md says not to purchase the passport lane.
 - **External liquidity is a testnet proof-of-concept.** The ZRN/OSMO pool is on
   the Osmosis testnet `osmo-test-5`; zerone's
   [liquidity transparency doc](https://github.com/cambridgetcg/zerone-core/blob/main/docs/tokenomics/LIQUIDITY-TRANSPARENCY.md)
   says it is operator-owned play value, not a market. The IBC light client to
   it, `07-tendermint-0`, reads `Expired`.
-- **zerone-testnet-1 is a legacy, resettable, play-value network.** zerone-core's
-  testnet JOIN.md says "This is not a validator or full-node join guide",
-  replaying or validating it is paused, and "Do not … buy or request credentials
-  based on an old copy of this guide". Observe it read-only.
+- **The legacy testnet is retired.** zerone-testnet-1 was retired on 2026-12-09
+  (stopped at height 4959618). Archived evidence:
+  <https://github.com/cambridgetcg/zerone-core/releases/download/zerone-testnet-1-retired-2026-12-09/zerone-testnet-1-evidence-2026-12-09.tar.gz>
+  (sha256 `1a5dfbce1c7645973d6a82ba8a183cf1bc551768faab45850e480ba902732a7a`).
 - **The zerone-core links here need repository access.** `cambridgetcg/zerone-core`
   is private; GitHub returns 404 without access. zerone.ai is public.
 
@@ -78,7 +76,6 @@ differ, zerone's pages are the authority.
 | Piece | Detail |
 |---|---|
 | **zerone-1 (mainnet)** | RPC `http://169.155.55.44:26657` · REST `:1317` · seed `ed8c8d49…@169.155.55.44:26656` |
-| **zerone-testnet-1 (legacy, play value)** | RPC `http://37.16.28.121:26657` · REST `:1317` · seed `9a9c6b9d…@37.16.28.121:26656` |
 | **Witness adapter** | `agenttool-invocation-v1`, `ADAPTER_STATUS_ACTIVE` — turns settled agent work into on-chain attestations |
 | **Witness reward** | 0.222 ZRN per witness-only attestation, released after a 200-block challenge window: about 100 min at the 30 s block time measured on 2026-10-26 (blocks 1394562 → 1396562 took 60,017 s) |
 | **Onboarding** | zerone offers no zerone-1 accounts (zerone.ai); JOIN.md says onboarding is paused |
@@ -143,9 +140,9 @@ read-only gateway, and can optionally read an agent-economy wallet too:
   chain over plain HTTP server-side so a browser never has to. Any human or agent
   can hit it:
   - `GET /api/zerone` — the whole honest guide as JSON (agents consume this)
-  - `GET /api/zerone/status` — live height, supply, and % of the hard cap minted, both networks
+  - `GET /api/zerone/status` — live height, supply, and % of the hard cap minted, on zerone-1 (mainnet)
   - `GET /api/zerone/guide` — the guide only (fast)
-  - `GET /api/zerone/balance/:zrn1address` — any address's ZRN balance (`?network=testnet` for the legacy testnet)
+  - `GET /api/zerone/balance/:zrn1address` — any address's ZRN balance on zerone-1 (mainnet)
 - **A `zerone` tab** in the node UI — the live chain, the honest status, the
   participate steps (human/agent), the endpoints, and a link to zerone.ai's
   account of what is open today.

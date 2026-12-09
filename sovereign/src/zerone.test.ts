@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, spyOn } from "bun:test";
 import {
   getParticipationGuide,
   getNetworkStatus,
+  getAllStatus,
   getAddressBalance,
   isZrnAddress,
   ZERONE_NETWORKS,
@@ -41,8 +42,6 @@ describe("zerone participation guide", () => {
     expect(text).not.toMatch(/buy a zerone-1 mainnet passport|prove your integration/i);
     expect(text).not.toMatch(/accounts are not offered/i);
     expect(g.onboarding.zerone_1_accounts).toMatch(/^zerone offers none \(zerone\.ai/);
-    expect(g.onboarding.zerone_testnet_1_accounts).toContain("buy or request credentials");
-    expect(g.networks.testnet.what).toContain("not a validator or full-node join guide");
     expect(g.for_humans.join(" ")).toContain("none are offered");
     expect(g.honest_status).toMatch(/shared custody/);
     expect(g.zerone_public.whatYouCanDoToday).toBe("https://zerone.ai/#onboarding");
@@ -74,7 +73,8 @@ describe("zerone participation guide", () => {
   // The UI turns each links key into its label: JOIN.md is titled "Observe zerone-1".
   it("names the links for what the pages are", () => {
     const g = getParticipationGuide();
-    expect(Object.keys(g.links)).toEqual(expect.arrayContaining(["observeMainnet", "testnetNodeStatus"]));
+    expect(Object.keys(g.links)).toEqual(expect.arrayContaining(["observeMainnet"]));
+    expect(g.links).not.toHaveProperty("testnetNodeStatus");
     expect(g.links).not.toHaveProperty("joinMainnet");
     expect(g.links).not.toHaveProperty("runANode");
   });
@@ -85,6 +85,15 @@ describe("zerone participation guide", () => {
     expect(g.networks.mainnet.what).not.toMatch(/then it seals/);
     expect(g.honest_status).toContain("at least 95% of ZRN");
     expect(g.honest_status).toContain("the people who ran that sign-up kept a copy of their keys");
+  });
+
+  it("names mainnet only and says the testnet is retired", () => {
+    const g = getParticipationGuide();
+    expect(Object.keys(g.networks)).toEqual(["mainnet"]);
+    expect(g.onboarding).not.toHaveProperty("zerone_testnet_1_accounts");
+    expect(g.testnet_retired).toContain("zerone-testnet-1 was retired on 2026-12-09");
+    expect(g.testnet_retired).toContain("4959618");
+    expect(JSON.stringify(g)).not.toContain("37.16.28.121");
   });
 });
 
@@ -124,9 +133,18 @@ describe("live status (mocked)", () => {
     globalThis.fetch = (async () => {
       throw new Error("node down");
     }) as unknown as typeof fetch;
-    const s = await getNetworkStatus(ZERONE_NETWORKS.testnet);
+    const s = await getNetworkStatus(ZERONE_NETWORKS.mainnet);
     expect(s.reachable).toBe(false);
     expect(s.supply_zrn).toBeNull();
+  });
+
+  it("status reads mainnet only and still degrades to reachable:false", async () => {
+    globalThis.fetch = (async () => {
+      throw new Error("node down");
+    }) as unknown as typeof fetch;
+    const all = await getAllStatus();
+    expect(Object.keys(all)).toEqual(["mainnet"]);
+    expect(all.mainnet.reachable).toBe(false);
   });
 });
 
