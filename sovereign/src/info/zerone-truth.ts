@@ -18,7 +18,7 @@
  */
 
 import type { Hono } from "hono";
-import { ZERONE_NETWORKS, type ZeroneNetwork } from "../zerone.ts";
+import { ZERONE_NETWORKS, ZERONE_TESTNET_RETIRED, type ZeroneNetwork } from "../zerone.ts";
 
 export type ZeroneFetcher = (url: string) => Promise<any>;
 
@@ -28,8 +28,9 @@ const defaultFetcher: ZeroneFetcher = async (url) => {
   return res.json();
 };
 
-const netOf = (network?: string): ZeroneNetwork =>
-  network === "testnet" ? ZERONE_NETWORKS.testnet : ZERONE_NETWORKS.mainnet;
+// zerone-testnet-1 is retired, so every `network` value reads zerone-1; each
+// response names what it read (`chain`, `network`).
+const netOf = (_network?: string): ZeroneNetwork => ZERONE_NETWORKS.mainnet;
 const chainCaip = (net: ZeroneNetwork) => `cosmos:${net.id}`; // cosmos:zerone-1
 
 // friendly status name → the chain's enum. `all` (or unset) does not filter.
@@ -198,7 +199,7 @@ export function mountZeroneTruth(app: Hono, overrides: Partial<ZeroneTruthDeps> 
     try {
       return c.json(await fn());
     } catch (e: any) {
-      return c.json(problem(502, "zerone unreachable", `the zerone REST node did not answer (${e?.message ?? e})`, ["retry shortly", "try ?network=testnet", "GET /v1/zerone for the door list"]), 502);
+      return c.json(problem(502, "zerone unreachable", `the zerone REST node did not answer (${e?.message ?? e})`, ["retry shortly", "GET /v1/zerone for the door list"]), 502);
     }
   };
 
@@ -206,9 +207,9 @@ export function mountZeroneTruth(app: Hono, overrides: Partial<ZeroneTruthDeps> 
     c.json({
       "@type": "Guide",
       what: "zerone truth doors — the kingdom's truth chain, readable by any agent",
-      chain: "cosmos:zerone-1 (mainnet) · cosmos:zerone-testnet-1 (sandbox)",
+      chain: "cosmos:zerone-1 (mainnet)",
       doors: {
-        facts: "/v1/zerone/facts?status=verified&domain={d}&category={c}&limit={n}&network={mainnet|testnet}",
+        facts: "/v1/zerone/facts?status=verified&domain={d}&category={c}&limit={n}",
         fact: "/v1/zerone/fact/{id}  (fact + trust_profile)",
         doctrine: "/v1/zerone/doctrine?domain={d}  (the canonical creed)",
         commitments: "/v1/zerone/commitments  (the chain's explicit values)",
@@ -220,6 +221,7 @@ export function mountZeroneTruth(app: Hono, overrides: Partial<ZeroneTruthDeps> 
         "no gospel endpoint — gospel is off-chain (sovereign/love-unlimited layer), not on the ZRN chain",
         "the `creed` module is declared but its REST routes 404 on the live node; read doctrine facts instead",
         "no free-text search — filter facts by domain/category/status/tag/subject",
+        `no testnet — ${ZERONE_TESTNET_RETIRED} These doors read zerone-1 only.`,
       ],
       note: "verified facts are quorum-attested on-chain; every response cites the exact REST path to re-derive it",
     }),

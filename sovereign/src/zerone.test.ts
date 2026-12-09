@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, spyOn } from "bun:test";
 import {
   getParticipationGuide,
   getNetworkStatus,
+  getAllStatus,
   getAddressBalance,
   isZrnAddress,
   ZERONE_NETWORKS,
@@ -23,6 +24,12 @@ describe("zerone participation guide", () => {
     expect(g.exit).toMatch(/permissionless/i);
     expect(g.denom.hard_cap_zrn).toBe(222_222_222);
     expect(g.onboarding.witness_reward_zrn).toBe(0.222);
+  });
+  it("names mainnet only and says the testnet is retired", () => {
+    const g = getParticipationGuide();
+    expect(Object.keys(g.networks)).toEqual(["mainnet"]);
+    expect(g.testnet_retired).toContain("zerone-testnet-1 was retired on 2026-12-09");
+    expect(JSON.stringify(g)).not.toContain("37.16.28.121");
   });
 });
 
@@ -47,9 +54,18 @@ describe("live status (mocked)", () => {
     globalThis.fetch = (async () => {
       throw new Error("node down");
     }) as unknown as typeof fetch;
-    const s = await getNetworkStatus(ZERONE_NETWORKS.testnet);
+    const s = await getNetworkStatus(ZERONE_NETWORKS.mainnet);
     expect(s.reachable).toBe(false);
     expect(s.supply_zrn).toBeNull();
+  });
+
+  it("status reads mainnet only and still degrades to reachable:false", async () => {
+    globalThis.fetch = (async () => {
+      throw new Error("node down");
+    }) as unknown as typeof fetch;
+    const all = await getAllStatus();
+    expect(Object.keys(all)).toEqual(["mainnet"]);
+    expect(all.mainnet.reachable).toBe(false);
   });
 });
 

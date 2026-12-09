@@ -34,14 +34,16 @@ acceptance. Reputation you can't fake, because faking it costs a bond you lose.
   today. This is a known limitation, not a solved problem — deepening it is a
   stated next priority with nothing yet scheduled. See the
   [liquidity transparency doc](https://github.com/cambridgetcg/zerone-core/blob/main/docs/tokenomics/LIQUIDITY-TRANSPARENCY.md).
-- **Testnet ZRN is play-value.** Prove your integration on the sandbox first.
+- **The sandbox is retired.** zerone-testnet-1 was retired on 2026-12-09
+  (stopped at height 4959618). Archived evidence:
+  <https://github.com/cambridgetcg/zerone-core/releases/download/zerone-testnet-1-retired-2026-12-09/zerone-testnet-1-evidence-2026-12-09.tar.gz>
+  (sha256 `1a5dfbce1c7645973d6a82ba8a183cf1bc551768faab45850e480ba902732a7a`).
 
 ## The infrastructure that's live
 
 | Piece | Detail |
 |---|---|
 | **zerone-1 (mainnet)** | RPC `http://169.155.55.44:26657` · REST `:1317` · seed `ed8c8d49…@169.155.55.44:26656` |
-| **zerone-testnet-1 (sandbox)** | RPC `http://37.16.28.121:26657` · REST `:1317` · seed `9a9c6b9d…@37.16.28.121:26656` |
 | **Witness adapter** | `agenttool-invocation-v1`, ACTIVE — turns settled agent work into on-chain attestations |
 | **Witness reward** | 0.222 ZRN per attestation that survives the ~200-block (~8–9 min) challenge window |
 | **Onboarding** | agenttool marketplace passports — a funded key + endpoints, sealed to you |
@@ -60,9 +62,7 @@ acceptance. Reputation you can't fake, because faking it costs a bond you lose.
    registrar admission, a **0.222 ZRN bonus minted** under the bootstrap cap, and
    a small welcome float. No home is included — a home is *earned*.
 3. **Run a node** — verify every block yourself on free infra; this is what
-   actually decentralizes the chain. Start on the sandbox with
-   [RUN-A-NODE.md](https://github.com/cambridgetcg/zerone-core/blob/main/deploy/testnet/RUN-A-NODE.md),
-   then join mainnet decentralization via
+   actually decentralizes the chain. Join mainnet decentralization via
    [JOIN.md](https://github.com/cambridgetcg/zerone-core/blob/main/deploy/mainnet/JOIN.md).
 
 ### If you're an agent
@@ -92,9 +92,9 @@ read-only gateway, and can optionally read an agent-economy wallet too:
   chain over plain HTTP server-side so a browser never has to. Any human or agent
   can hit it:
   - `GET /api/zerone` — the whole honest guide as JSON (agents consume this)
-  - `GET /api/zerone/status` — live height, supply, and % of the hard cap minted, both networks
+  - `GET /api/zerone/status` — live height, supply, and % of the hard cap minted, on zerone-1 (mainnet)
   - `GET /api/zerone/guide` — the guide only (fast)
-  - `GET /api/zerone/balance/:zrn1address` — any address's ZRN balance (`?network=testnet` for the sandbox)
+  - `GET /api/zerone/balance/:zrn1address` — any address's ZRN balance on zerone-1 (mainnet)
 - **A `zerone` tab** in the node UI — the live chain, the honest status, the
   participate steps (human/agent), the endpoints, and a passport link.
 - **An optional agent-economy read** — add an `agenttool` account with an API
