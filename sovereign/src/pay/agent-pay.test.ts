@@ -237,4 +237,70 @@ describe("Agent Wallet host boundary", () => {
       .get(first.intent.record_id) as { intent_nonce: string };
     expect(stored.intent_nonce).toBe("same-signed-agent-nonce");
   });
+
+  it("refuses a call that any matching rule holds for approval, whichever rule sorts first", async () => {
+    // @agenttool/wallet before 0.1.4 read only the first matching rule, so the
+    // open one below hid the one that asks for the owner's approval.
+    const authority = await testSigner(21);
+    const delegate = await testSigner(22);
+    const adapter = await testSigner(23);
+    const unsigned = (record: Record<string, any>) => {
+      const { record_id: _recordId, signature: _signature, ...core } = record;
+      return core;
+    };
+    const target_account = by.capability.call_rules[0].target_account;
+    const descriptor = await sealWalletDescriptor(
+      { ...unsigned(by.descriptor), wallet_id: "99999999-9999-4999-8999-999999999999", authority: authority.identity } as any,
+      authority.signer,
+    );
+    const capability = await sealWalletCapability(
+      {
+        ...unsigned(by.capability),
+        grant_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        wallet_id: descriptor.wallet_id,
+        descriptor_id: descriptor.record_id,
+        issuer: authority.identity,
+        delegate: delegate.identity,
+        call_rules: [
+          { target_account, actions: ["call", "transfer"], methods: ["noop"], requires_approval: false },
+          { target_account, actions: ["transfer"], methods: [], requires_approval: true },
+        ],
+        approval_threshold: 1,
+      } as any,
+      authority.signer,
+    );
+    const intent = await sealTransactionIntent(
+      {
+        ...unsigned(by.intent),
+        intent_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        wallet_id: descriptor.wallet_id,
+        descriptor_id: descriptor.record_id,
+        grant_id: capability.grant_id,
+        capability_record_id: capability.record_id,
+        delegate: delegate.identity,
+      } as any,
+      delegate.signer,
+    );
+    const simulation = await sealSimulationReceipt(
+      {
+        ...unsigned(by.simulation),
+        simulation_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        intent_id: intent.intent_id,
+        intent_record_id: intent.record_id,
+        adapter: adapter.identity,
+      } as any,
+      adapter.signer,
+    );
+
+    await expect(
+      authorizeAgentPayment_wired(
+        { descriptorJson: descriptor, capabilityJson: capability, intentJson: intent, simulationJson: simulation },
+        { ...runtime, trustedSimulationKeyIds: [adapter.identity.key_id] },
+      ),
+    ).rejects.toThrow(/approval/i);
+    const recorded = db
+      .query("SELECT COUNT(*) AS count FROM agent_authorizations WHERE intent_record_id = ?")
+      .get(intent.record_id) as { count: number };
+    expect(recorded.count).toBe(0);
+  });
 });

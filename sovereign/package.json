@@ -14,7 +14,7 @@
     "typecheck": "bunx tsc --noEmit"
   },
   "dependencies": {
-    "@agenttool/wallet": "0.1.3",
+    "@agenttool/wallet": "0.1.4",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "@noble/curves": "~2.2.0",
     "@noble/ed25519": "^2.3.0",
