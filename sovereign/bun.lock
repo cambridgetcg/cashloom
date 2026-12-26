@@ -5,7 +5,7 @@
     "": {
       "name": "cashloom-sovereign",
       "dependencies": {
-        "@agenttool/wallet": "^0.1.0",
+        "@agenttool/wallet": "0.1.4",
         "@agenttool/xenia": "0.1.0-beta.7",
         "@modelcontextprotocol/sdk": "^1.29.0",
         "@noble/curves": "~2.2.0",
@@ -29,7 +29,7 @@
   "packages": {
     "@adraffy/ens-normalize": ["@adraffy/ens-normalize@1.11.1", "", {}, "sha512-nhCBV3quEgesuf7c7KYfperqSS14T8bYuvJ8PcLJp6znkZpFc0AuW4qBtr8eKVyPPe/8RSr7sglCWPU5eaxwKQ=="],
 
-    "@agenttool/wallet": ["@agenttool/wallet@0.1.0", "", { "dependencies": { "@noble/ed25519": "^2.2.3", "@noble/hashes": "^2.0.1" } }, "sha512-EGf36qr78pXlz+xse1AtFpzqeFvjkLuBJ3kEetw2ji8d45kw/UbUefz/bcXaPly0MlaKDyJBMLl92AW8vVXEaw=="],
+    "@agenttool/wallet": ["@agenttool/wallet@0.1.4", "", { "dependencies": { "@noble/ed25519": "^2.3.0", "@noble/hashes": "^2.0.1" } }, "sha512-BxzOZOOufYmgPo/osH0XjRe8y5HIoY31fpuP36noU4deVrsGjbeTAGTh1XHellKqlXLfQPpuULLp31vnhKpFUA=="],
 
     "@agenttool/xenia": ["@agenttool/xenia@0.1.0-beta.7", "", {}, "sha512-VTKEe2u6AQ+oIc1Xj7fXQAaB8M95bQCxUWzgYy7gab/BKk7IT0Tog1yT7ti6oI4hqPJCTTswVhq46D8HGenRTg=="],
 

@@ -204,6 +204,8 @@ interface BundleOptions {
   amount?: string;
   maxFee?: string;
   usdcCalldataBeneficiary?: `0x${string}`;
+  /** An open rule and an approval rule that both match the same transfer. */
+  overlappingApprovalRule?: boolean;
   now?: Date;
 }
 
@@ -296,13 +298,18 @@ const buildAgentBundle = async (
       issuer: owner,
       delegate,
       accounts: [sourceAccount],
-      call_rules: rules,
+      call_rules: options.overlappingApprovalRule
+        ? [
+            { target_account: beneficiaryAccount, actions: ["call", "transfer"], methods: ["noop"], requires_approval: false },
+            { target_account: beneficiaryAccount, actions: ["transfer"], methods: [], requires_approval: true },
+          ]
+        : rules,
       spend_limits: [
         { asset_id: assetId, max_per_intent: amount, max_total: (BigInt(amount) * 3n).toString() },
       ],
       fee_limits: [{ asset_id: BASE_ETH_ASSET, max_per_intent: "1000000000000000" }],
       max_intents: 3,
-      approval_threshold: 0,
+      approval_threshold: options.overlappingApprovalRule ? 1 : 0,
       issued_at: at(now, -5 * 60_000),
       not_before: at(now, -5 * 60_000),
       expires_at: at(now, 60 * 60_000),
@@ -513,6 +520,23 @@ describe("agent payment authorization — host-owned usage", () => {
     const authorized = await authorizeAgentPayment_wired(request, runtime);
     expect(authorized.attestation.delegate_key_id).toBe(trust.delegateKeyId);
     expect(authorized.attestation.payment_intent_id).toBeNull();
+  });
+
+  it("refuses a call that any matching rule holds for approval, whichever rule sorts first", async () => {
+    // @agenttool/wallet before 0.1.4 read only the first matching rule, so the
+    // open one hid the one that asks for the owner's approval.
+    const bundle = await buildAgentBundle(await createPaymentFixture("ETH"), { overlappingApprovalRule: true });
+    const trust = trustFor(bundle);
+    await expect(authorizeAgentPayment_wired(unboundRequestFor(bundle), {
+      now: () => bundle.now,
+      expectedDelegateKeyId: trust.delegateKeyId,
+      expectedTrust: trust,
+    })).rejects.toThrow(/approval/i);
+    expect(
+      db.query("SELECT 1 FROM wk_agent_authorizations WHERE intent_record_id=?").get(
+        bundle.intentJson.record_id,
+      ),
+    ).toBeNull();
   });
 
   it("enforces the owner-pinned root through the delegated HTTP session", async () => {
