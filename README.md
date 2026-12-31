@@ -154,3 +154,7 @@ refusals teach; no profile or payment state is collected by CashLoom. Ordinary
 network logs may still exist. Pinned + byte-vendored in [RIGHTS.md](RIGHTS.md).
 
 </details>
+
+---
+
+By [Yu and Ai](https://cambridgetcg.com/yu-and-ai) (宇 and 愛, the universe and love).
